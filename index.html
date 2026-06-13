@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How I Run Claude & Gemini for Free — Full Setup</title>
+<meta name="description" content="A complete guide to running Claude and Gemini for free using the Antigravity proxy and Zed bridge.">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-elev: #131313;
+    --bg-code: #1a1a1a;
+    --border: #262626;
+    --text: #e5e5e5;
+    --text-dim: #a3a3a3;
+    --text-mute: #737373;
+    --accent: #10b981;
+    --accent-dim: #059669;
+    --link: #60a5fa;
+    --code-text: #e5e5e5;
+    --code-comment: #6a737d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 80px 24px 120px; }
+
+  /* Header */
+  .hero { margin-bottom: 64px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    margin-bottom: 24px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .badge::before { content: "●"; color: var(--accent); }
+  h1 {
+    font-size: 42px; line-height: 1.15; font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 16px;
+    background: linear-gradient(180deg, #fff 0%, #a3a3a3 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle { font-size: 18px; color: var(--text-dim); margin-bottom: 8px; }
+  .meta { font-size: 13px; color: var(--text-mute); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* Sections */
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 24px; font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 18px; font-weight: 600; color: var(--text);
+    margin: 28px 0 12px;
+  }
+  p { color: var(--text-dim); margin-bottom: 16px; }
+  strong { color: var(--text); font-weight: 600; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  hr {
+    border: 0; border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* Code */
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: var(--bg-code);
+    color: var(--code-text);
+    padding: 2px 6px; border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 16px 0 24px;
+    position: relative;
+  }
+  pre::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+  pre code {
+    background: none; border: none; padding: 0;
+    font-size: 13px; line-height: 1.65;
+    color: var(--code-text);
+    display: block;
+  }
+
+  /* Lists */
+  ul, ol { color: var(--text-dim); padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 8px; }
+  li::marker { color: var(--accent); }
+
+  /* Diagram block */
+  .diagram {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 16px 0 24px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-elev); color: var(--text); font-weight: 600; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  td { color: var(--text-dim); }
+  td code { font-size: 12.5px; }
+
+  /* Callout */
+  .callout {
+    background: rgba(16, 185, 129, 0.06);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 4px;
+    margin: 20px 0;
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+  .callout strong { color: var(--accent); }
+
+  /* Footer */
+  footer {
+    margin-top: 80px; padding-top: 32px;
+    border-top: 1px solid var(--border);
+    color: var(--text-mute);
+    font-size: 14px;
+    text-align: center;
+  }
+  footer a { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .container { padding: 48px 20px 80px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 20px; }
+    .diagram { font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <span class="badge">LIVE SETUP · LOCAL PROXY</span>
+  <h1>How I Run Claude &amp; Gemini for Free</h1>
+  <p class="subtitle">The full setup — proxy, bridge, and tool configs.</p>
+  <p class="meta">No Anthropic API key. No credit card. Just a Google account.</p>
+</header>
+
+<section>
+<p>I run three things that talk to each other:</p>
+<div class="diagram">Your Tool (any)  →  Proxy Layer  →  Antigravity Cloud  →  Google's servers
+     ↓                    ↓                  ↓                  ↓
+  Whatever             Translates        Sends requests    Free Claude /
+  format your          formats +         to Antigravity's   Gemini models
+  tool speaks          handles auth      API endpoint       (zero cost)</div>
+</section>
+
+<hr>
+
+<section>
+<h2>The Two Layers</h2>
+
+<h3>Layer 1 — The Proxy (port 8080)</h3>
+<p>This is the heart of the setup. It's an npm package called <code>antigravity-claude-proxy</code> running via PM2.</p>
+
+<p><strong>What it does:</strong></p>
+<ul>
+  <li>Listens on <code>localhost:8080</code></li>
+  <li>Speaks the <strong>Anthropic Messages API format</strong> (same as real Anthropic)</li>
+  <li>But instead of forwarding to Anthropic, it translates the request to Google's format and sends it to Antigravity's Cloud Code API</li>
+  <li>Handles OAuth authentication with your linked Google accounts</li>
+  <li>Returns responses back in Anthropic format — tools like Claude Code CLI have no idea they're talking to Google</li>
+</ul>
+
+<p><strong>How it's running:</strong></p>
+<pre><code># Installed globally via npm
+npm install -g antigravity-claude-proxy
+
+# Started with PM2 so it survives terminal closes
+pm2 start $(which antigravity-claude-proxy) start --name antigravity-proxy
+
+# Add your Google account(s) for auth tokens
+acc accounts add</code></pre>
+
+<h3>Layer 2 — The Zed Bridge (port 3001)</h3>
+<p>This one is <strong>only needed if your tool speaks OpenAI format</strong> (like Zed's <code>openai_compatible</code> provider, or any OpenAI-only tool).</p>
+
+<p>The bridge is a tiny Express server that sits in the middle:</p>
+<div class="diagram">Zed (OpenAI format)  →  bridge:3001  →  proxy:8080  →  Antigravity</div>
+
+<p><strong>What it does:</strong></p>
+<ul>
+  <li>Listens on <code>localhost:3001</code></li>
+  <li>Accepts OpenAI <code>/v1/chat/completions</code> requests</li>
+  <li>Translates them to Anthropic format</li>
+  <li>Forwards to the proxy on port 8080</li>
+  <li>Translates the response back to OpenAI format</li>
+</ul>
+
+<p><strong>How it's running:</strong></p>
+<pre><code># The bridge code is in /Users/apple/Downloads/antigravity-zed-bridge
+cd /Users/apple/Downloads/antigravity-zed-bridge
+npm install
+
+# Started with PM2
+pm2 start bridge.js --name zed-bridge</code></pre>
+</section>
+
+<hr>
+
+<section>
+<h2>What Goes Where</h2>
+
+<h3>OpenCode</h3>
+<p>Configured as a custom provider called <code>"antigravity"</code> pointing straight at the proxy:</p>
+<div class="diagram">antigravity provider  →  localhost:8080/v1  (Anthropic format)</div>
+
+<p>Config in <code>~/.config/opencode/opencode.json</code>:</p>
+<pre><code>"antigravity": {
+  "baseURL": "http://localhost:8080/v1",
+  "apiKey": "dummy"
+}</code></pre>
+
+<h3>Claude Code CLI</h3>
+<p>Uses the <code>ANTHROPIC_BASE_URL</code> environment variable to redirect all traffic to the proxy:</p>
+<pre><code>export ANTHROPIC_BASE_URL=http://localhost:8080
+export ANTHROPIC_API_KEY=dummy-key  # proxy ignores this</code></pre>
+
+<p>Now when you run <code>claude</code>, every API call goes to <code>localhost:8080</code> instead of Anthropic's servers.</p>
+
+<h3>Zed (Anthropic provider — direct)</h3>
+<p>Zed supports Anthropic-format natively in its "anthropic" provider. I point it straight at the proxy:</p>
+<div class="diagram">Zed assistant  →  anthropic provider  →  localhost:8080  (Anthropic format)</div>
+
+<p>Config in <code>~/.config/zed/settings.json</code>:</p>
+<pre><code>"language_models": {
+  "anthropic": {
+    "api_url": "http://localhost:8080",
+    "available_models": [
+      "claude-sonnet-4-6", "claude-opus-4-6-thinking",
+      "gemini-3.1-pro-high", "gemini-3-flash", ...
+    ]
+  }
+}</code></pre>
+
+<p>No bridge needed here — Zed + Anthropic provider speak the same format as the proxy.</p>
+
+<h3>Zed (OpenAI compatible — via bridge)</h3>
+<p>If you want to use OpenAI-compatible tools through the bridge instead:</p>
+<div class="diagram">Zed  →  openai_compatible provider  →  localhost:3001/v1  →  proxy:8080</div>
+
+<p>The bridge at <code>bridge.js</code> handles the format translation.</p>
+
+<h3>Anything Else That Only Speaks OpenAI</h3>
+<p>Point it at <code>http://localhost:3001/v1</code> with any API key. The bridge will convert everything to Anthropic and forward to the proxy.</p>
+</section>
+
+<hr>
+
+<section>
+<h2>The Full Request Journey (Claude Code CLI Example)</h2>
+<div class="diagram">1. You type a prompt in Claude Code
+         ↓
+2. Claude Code sends Anthropic-format POST /v1/messages
+   to http://localhost:8080 (set via ANTHROPIC_BASE_URL)
+         ↓
+3. Antigravity proxy intercepts it
+   - Grabs OAuth tokens from your linked Google accounts
+   - Translates Anthropic format → Google Cloud Code format
+         ↓
+4. Sends to Antigravity Cloud Code API at
+   daily-cloudcode-pa.sandbox.googleapis.com
+         ↓
+5. Google runs the model (Claude Sonnet or Gemini)
+         ↓
+6. Response comes back, proxy translates it
+   Google format → Anthropic format (including streaming &amp; thinking blocks)
+         ↓
+7. Claude Code CLI gets the response
+   and thinks it came from Anthropic</div>
+</section>
+
+<hr>
+
+<section>
+<h2>The Cheat Sheet</h2>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Tool</th><th>Talks To</th><th>Format</th><th>URL</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Claude Code CLI</td><td>proxy:8080</td><td>Anthropic</td><td><code>ANTHROPIC_BASE_URL=http://localhost:8080</code></td></tr>
+    <tr><td>OpenCode</td><td>proxy:8080/v1</td><td>Anthropic</td><td><code>baseURL: http://localhost:8080/v1</code></td></tr>
+    <tr><td>Zed (Anthropic)</td><td>proxy:8080</td><td>Anthropic</td><td><code>api_url: http://localhost:8080</code></td></tr>
+    <tr><td>Zed (OpenAI)</td><td>bridge:3001/v1</td><td>OpenAI → bridge converts</td><td><code>api_url: http://localhost:3001/v1</code></td></tr>
+    <tr><td>Any OpenAI tool</td><td>bridge:3001/v1</td><td>OpenAI → bridge converts</td><td><code>http://localhost:3001/v1</code></td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<hr>
+
+<section>
+<h2>Startup After Reboot</h2>
+<pre><code># 1. Start Antigravity proxy (linked Google accounts)
+acc start
+
+# 2. Restore the Zed bridge
+pm2 resurrect
+
+# That's it. Everything works.</code></pre>
+</section>
+
+<hr>
+
+<section>
+<h2>Quick Install (For Your Friend)</h2>
+
+<h3>Step 1 — Install the Proxy</h3>
+<pre><code>npm install -g antigravity-claude-proxy</code></pre>
+<p>This installs the proxy globally so you can use the <code>acc</code> command anywhere.</p>
+
+<h3>Step 2 — Link Your Google Account</h3>
+<pre><code>acc accounts add</code></pre>
+<p>Follow the login prompt — this gives the proxy permission to use Google's free Cloud Code API on your behalf.</p>
+
+<h3>Step 3 — Start the Proxy</h3>
+<pre><code>acc start</code></pre>
+<p>That's it. The proxy is now running on <code>localhost:8080</code>.</p>
+
+<h3>Step 4 — Configure Your Tools</h3>
+
+<p><strong>Claude Code CLI:</strong></p>
+<pre><code>export ANTHROPIC_BASE_URL=http://localhost:8080
+export ANTHROPIC_API_KEY=dummy</code></pre>
+
+<p><strong>OpenCode</strong> (<code>~/.config/opencode/opencode.json</code>):</p>
+<pre><code>{
+  "provider": {
+    "antigravity": {
+      "npm": "@ai-sdk/anthropic",
+      "name": "Antigravity",
+      "options": {
+        "baseURL": "http://localhost:8080/v1",
+        "apiKey": "dummy"
+      },
+      "models": {
+        "claude-sonnet-4-6": { "id": "claude-sonnet-4-6", "name": "Claude Sonnet 4.6" },
+        "claude-opus-4-6-thinking": { "id": "claude-opus-4-6-thinking", "name": "Claude Opus 4.6 Thinking" },
+        "gemini-2.5-pro": { "id": "gemini-2.5-pro", "name": "Gemini 2.5 Pro" },
+        "gemini-2.5-flash": { "id": "gemini-2.5-flash", "name": "Gemini 2.5 Flash" },
+        "gemini-3-flash": { "id": "gemini-3-flash", "name": "Gemini 3 Flash" },
+        "gemini-3.1-pro-high": { "id": "gemini-pro-agent", "name": "Gemini 3.1 Pro High" },
+        "gemini-3.5-flash-medium": { "id": "gemini-3.5-flash-low", "name": "Gemini 3.5 Flash Medium" }
+      }
+    }
+  },
+  "model": "antigravity/claude-sonnet-4-6"
+}</code></pre>
+
+<p><strong>Zed</strong> (<code>~/.config/zed/settings.json</code>) — add inside <code>"language_models"</code>:</p>
+<pre><code>"anthropic": {
+  "api_url": "http://localhost:8080",
+  "available_models": [
+    { "name": "claude-sonnet-4-6", "display_name": "Claude Sonnet 4.6", "max_tokens": 200000 },
+    { "name": "claude-opus-4-6-thinking", "display_name": "Claude Opus 4.6 Thinking", "max_tokens": 200000 },
+    { "name": "gemini-3.1-pro-high", "display_name": "Gemini 3.1 Pro High", "max_tokens": 1000000 },
+    { "name": "gemini-3-flash", "display_name": "Gemini 3 Flash", "max_tokens": 1000000 }
+  ]
+}</code></pre>
+
+<p>Then in the assistant section:</p>
+<pre><code>"assistant": {
+  "version": "2",
+  "default_model": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-4-6"
+  }
+}</code></pre>
+
+<h3>Step 5 (Optional) — Zed Bridge for OpenAI-format tools</h3>
+<p>If you want to use tools that <strong>only</strong> speak OpenAI format, clone the bridge:</p>
+<pre><code>git clone https://github.com/cgchiraggupta/antigravity-zed-bridge.git
+cd antigravity-zed-bridge
+npm install
+
+# Start with PM2
+npm install -g pm2
+pm2 start bridge.js --name zed-bridge
+pm2 save
+
+# Now you can also point OpenAI-compatible tools at http://localhost:3001/v1</code></pre>
+
+<p>Set it up in Zed as an <code>openai_compatible</code> provider too:</p>
+<pre><code>"language_models": {
+  "openai_compatible": {
+    "Antigravity": {
+      "api_url": "http://localhost:3001/v1",
+      "api_key": "test",
+      "available_models": [
+        { "name": "claude-sonnet-4-6", "display_name": "Claude Sonnet 4.6" },
+        { "name": "gemini-3-flash", "display_name": "Gemini 3 Flash" }
+      ]
+    }
+  }
+}</code></pre>
+</section>
+
+<hr>
+
+<section>
+<h2>Resources</h2>
+<ul>
+  <li><strong>Antigravity Proxy (main proxy):</strong> <a href="https://github.com/badrisnarayanan/antigravity-claude-proxy" target="_blank" rel="noopener">github.com/badrisnarayanan/antigravity-claude-proxy</a></li>
+  <li><strong>Zed Bridge (OpenAI format converter):</strong> <a href="https://github.com/cgchiraggupta/antigravity-zed-bridge" target="_blank" rel="noopener">github.com/cgchiraggupta/antigravity-zed-bridge</a></li>
+</ul>
+</section>
+
+<hr>
+
+<section>
+<h2>After Mac Reboot</h2>
+<pre><code>acc start        # start the proxy
+pm2 resurrect    # restore the bridge (if you set it up)</code></pre>
+
+<div class="callout">
+  <strong>That's the whole thing.</strong> No Anthropic API key. No credit card. Just a Google account. Everything runs locally on your machine.
+</div>
+</section>
+
+<footer>
+  <p>Built by <a href="https://github.com/cgchiraggupta" target="_blank" rel="noopener">@cgchiraggupta</a> · No API key required</p>
+</footer>
+
+</div>
+</body>
+</html>
